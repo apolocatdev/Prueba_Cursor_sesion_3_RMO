@@ -1,0 +1,22 @@
+# Matriz de cumplimiento
+
+Corrida local del 3 de diciembre de 2026. Comando: `manage.py test -v 2`. Resultado: 15 pruebas, OK, 0,191 s. La base de demostración no se usó: Django creó una base temporal y la destruyó al terminar.
+
+Comprobación en el navegador, con la sesión de ana en `http://127.0.0.1:8000/`: el listado se titula «Mis solicitudes» y muestra sus casos de Los Lagos. Su detalle de las luminarias de Quellón sigue «Abierta», con bitácora y ubicación. `GET /solicitudes/30/cerrar/` respondió 405. Después de esa petición la solicitud 30 seguía `abierta` y sin fila de cierre.
+
+| Criterio | Prueba | Resultado real | Pendiente |
+|---|---|---|---|
+| CA-01. Un anónimo debe autenticarse para acceder a listado, detalle o cierre. | `test_listado_exige_login`, `test_anonimo_no_entra_a_detalle_ni_cierre` | OK. Listado, detalle y cierre anónimos responden 302 hacia `/accounts/login/`. El GET anónimo al cierre no cambia el estado. | Ninguno |
+| CA-02. El listado solo muestra solicitudes del usuario y pagina de 10 en 10. | `test_listado_solo_propias`, `test_paginacion_de_diez_conserva_filtros`, `test_staff_tambien_queda_en_sus_solicitudes` | OK. Ana ve «Propia» y no ve «Ajena». Con 13 solicitudes propias la primera página trae 10. La cuenta administradora no ve solicitudes de ana ni de bruno. | Ninguno |
+| CA-03. Estado y fechas son opcionales; se validan exclusivamente en el formulario. | `test_fecha_normalizada`, `test_filtros_vacios_siguen_siendo_validos`, `test_filtro_invalido_no_muestra_resultados` | OK. Sin filtros el listado muestra las solicitudes propias. Una fecha `aaaa-mm-dd` queda normalizada. Una fecha con otro formato deja errores en el formulario. | Ninguno |
+| CA-04. Desde <= hasta; fechas inclusivas; filtros combinados con AND. | `test_rango_invertido`, `test_fechas_inclusivas_y_combinadas` | OK. El formulario rechaza desde posterior a hasta. El día inicial y el final entran en el rango. Estado y fechas se aplican juntos: una fila del rango con otro estado no aparece. | Ninguno |
+| CA-05. Filtros inválidos muestran errores y ningún resultado. | `test_filtro_invalido_no_muestra_resultados` | OK. El rango invertido muestra «Desde no puede ser posterior a hasta.» y «Corrige los filtros para consultar resultados.». No aparecen «Propia» ni «Ajena». La fecha mal formada muestra `errorlist` y ningún resultado. | Ninguno |
+| CA-06. No se puede ver ni cerrar una solicitud de otro propietario (404). | `test_no_ve_ni_cierra_solicitud_ajena`, `test_staff_tambien_queda_en_sus_solicitudes` | OK. Ana recibe 404 al ver y al cerrar la solicitud de Bruno; el estado ajeno sigue abierto y no hay cierre. La cuenta administradora recibe 404 al ver, cerrar o responder una solicitud ajena. | Ninguno |
+| CA-07. GET no cambia estado; un cierre solo acepta POST. | `test_get_no_cierra_y_post_es_idempotente` | OK. El GET propio responde 405 y la solicitud sigue abierta. El POST la cierra. En el servidor local, `GET /solicitudes/30/cerrar/` respondió 405 y la solicitud 30 quedó `abierta`, sin cierre en la bitácora. | Ninguno |
+| CA-08. Un POST sin token CSRF válido es rechazado. | `test_post_sin_csrf_no_cierra` | OK. Con las comprobaciones CSRF activas, el POST de cierre sin token responde 403 y el estado sigue abierto. | Ninguno |
+| CA-09. Un cierre autorizado persiste; repetirlo no genera cambios adicionales. | `test_get_no_cierra_y_post_es_idempotente` | OK. El primer POST deja el estado cerrado y una fila «Cierre». El segundo POST deja el mismo estado y sigue habiendo una sola fila. | Ninguno |
+| CA-10. Entradas de descripción se muestran escapadas; no se ejecutan como HTML. | `test_descripcion_se_muestra_escapada` | OK. `<script>alert("x")</script>` se entrega como texto escapado y la respuesta no contiene esa etiqueta ejecutable. | Ninguno |
+| CA-11. La paginación conserva filtros y reemplaza page sin duplicarlo. | `test_paginacion_de_diez_conserva_filtros` | OK. Una consulta con `page` repetido queda en la página 2. El enlace generado contiene `estado`, `desde` y `hasta`, y un solo `page=1`. | Ninguno |
+| CA-12. La clave de Django procede del entorno; el repositorio no incluye claves locales. | `test_clave_procede_del_entorno_y_no_esta_versionada` | OK. `SECRET_KEY` coincide con `DJANGO_SECRET_KEY` y no está vacía. `.gitignore` excluye `.env` y `*.sqlite3`. `.env.example` solo tiene el marcador `REEMPLAZAR_EN_LA_TERMINAL`. Esta copia no tiene directorio `.git`. | Ninguno |
+
+Estas comprobaciones son locales. No autorizan un despliegue.

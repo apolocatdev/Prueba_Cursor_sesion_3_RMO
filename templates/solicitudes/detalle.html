@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block title %}{{ solicitud.titulo }} · EntregaLab{% endblock %}
+{% block content %}
+<div class="ficha">
+<article class="panel detalle">
+  <a class="volver" href="{% url 'listado' %}">Volver al listado</a>
+  <h1>{{ solicitud.titulo }}</h1>
+  {% if user.is_staff %}<p class="dueno">Persona usuaria: {{ solicitud.propietario.username }}</p>{% endif %}
+  <p class="estado estado-{{ solicitud.estado }}">{{ solicitud.get_estado_display }}</p>
+  <p class="descripcion">{{ solicitud.descripcion }}</p>
+  {% if respuesta_form %}
+    <form method="post" action="{% url 'responder' solicitud.pk %}" class="formulario respuesta">
+      {% csrf_token %}
+      {{ respuesta_form.non_field_errors }}
+      {% include "solicitudes/campo.html" with form=respuesta_form %}
+      <button type="submit">Responder</button>
+    </form>
+  {% endif %}
+  {% if puede_cerrar %}
+    <form method="post" action="{% url 'cerrar' solicitud.pk %}">
+      {% csrf_token %}
+      <button class="boton-cerrar" type="submit">Cerrar solicitud</button>
+    </form>
+  {% endif %}
+  <section class="bitacora" aria-labelledby="titulo-bitacora">
+    <h2 id="titulo-bitacora">Bitácora</h2>
+    <ol>
+      {% for entrada in solicitud.bitacora.all %}
+        <li class="entrada-{{ entrada.accion }}">
+          <time datetime="{{ entrada.creada|date:'c' }}">{{ entrada.creada|date:"Y-m-d H:i" }}</time>
+          <strong>{{ entrada.get_accion_display }}</strong>
+          <p>{{ entrada.detalle }}</p>
+          <span>{% if entrada.usuario %}{{ entrada.usuario.username }}{% else %}Sistema{% endif %}</span>
+        </li>
+      {% empty %}
+        <li class="vacio">No hay acciones registradas.</li>
+      {% endfor %}
+    </ol>
+  </section>
+</article>
+<aside class="panel ubicacion" aria-labelledby="titulo-ubicacion">
+  <h2 id="titulo-ubicacion">Ubicación</h2>
+  {% if solicitud.latitud != None and solicitud.longitud != None %}
+    <p class="lugar">{{ solicitud.lugar }}</p>
+    <p class="coordenadas">{{ solicitud.latitud }}, {{ solicitud.longitud }}</p>
+    <iframe title="Mapa de la solicitud" src="{{ solicitud.mapa_embebido }}" loading="lazy"></iframe>
+    <p class="nota-mapa">Punto ficticio de referencia. <a href="{{ solicitud.enlace_mapa }}">Abrir mapa</a></p>
+  {% else %}
+    <p>Sin ubicación registrada.</p>
+  {% endif %}
+</aside>
+</div>
+{% endblock %}

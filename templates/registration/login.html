@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Ingresar · EntregaLab{% endblock %}
+{% block cuerpo %}pagina-acceso{% endblock %}
+{% block content %}
+<section class="panel panel-acceso">
+  <h1>Ingresar</h1>
+  <p class="ayuda">Acceso al registro local de solicitudes.</p>
+  <form method="post" class="formulario">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {% include "solicitudes/campo.html" %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <button type="submit">Ingresar</button>
+  </form>
+</section>
+{% endblock %}

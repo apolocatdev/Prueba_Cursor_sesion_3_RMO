@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}Mis solicitudes · EntregaLab{% endblock %}
+{% block content %}
+<section class="panel">
+  <header class="panel-cabecera">
+    <h1>Mis solicitudes</h1>
+    <p class="ayuda">Filtra por estado y por rango de fechas.</p>
+  </header>
+  <form method="get" action="{% url 'listado' %}" class="filtros">
+    {{ form.non_field_errors }}
+    {% include "solicitudes/campo.html" %}
+    <div class="filtros-acciones">
+      <button type="submit">Filtrar</button>
+      <a class="boton boton-secundario" href="{% url 'listado' %}">Limpiar</a>
+    </div>
+  </form>
+  {% if form.errors %}
+    <p class="aviso">Corrige los filtros para consultar resultados.</p>
+  {% endif %}
+</section>
+{% if not form.errors %}
+<section class="panel">
+  <ul class="solicitudes">
+  {% for solicitud in page_obj %}
+    <li class="solicitud">
+      <a class="solicitud-titulo" href="{% url 'detalle' solicitud.pk %}">{{ solicitud.titulo }}</a>
+      <span class="solicitud-fecha">{{ solicitud.fecha|date:'Y-m-d' }}</span>
+      <span class="estado estado-{{ solicitud.estado }}">{{ solicitud.get_estado_display }}</span>
+    </li>
+  {% empty %}<li class="vacio">No hay resultados.</li>{% endfor %}
+  </ul>
+  <nav class="paginacion" aria-label="Paginación">
+    <div>
+      {% if page_obj.has_previous %}
+        <a href="?{{ filtros }}{% if filtros %}&amp;{% endif %}page={{ page_obj.previous_page_number }}">Anterior</a>
+      {% endif %}
+    </div>
+    <span>Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+    <div class="paginacion-siguiente">
+      {% if page_obj.has_next %}
+        <a href="?{{ filtros }}{% if filtros %}&amp;{% endif %}page={{ page_obj.next_page_number }}">Siguiente</a>
+      {% endif %}
+    </div>
+  </nav>
+</section>
+{% endif %}
+{% endblock %}

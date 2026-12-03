@@ -1,0 +1,52 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}EntregaLab{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@400;700&family=Roboto:wght@400;700&display=swap">
+  <link rel="stylesheet" href="{% static 'app.css' %}">
+</head>
+<body class="{% block cuerpo %}{% endblock %}">
+  <header class="cabecera">
+    <div class="gobierno">
+      <div class="envoltorio">
+        <a class="logo-mop" href="https://www.mop.gob.cl/">
+          <img src="{% static 'logo-mop.png' %}" alt="Ministerio de Obras Públicas">
+        </a>
+      </div>
+    </div>
+    <div class="servicio">
+      <div class="envoltorio servicio-inner">
+        <a class="marca" href="{% url 'listado' %}">
+          <strong>EntregaLab</strong>
+          <small>Solicitudes</small>
+        </a>
+        {% if user.is_authenticated %}
+          <nav class="barra-nav">
+            <a href="{% url 'listado' %}">Listado</a>
+            <span class="usuario">{{ user.username }}{% if user.is_staff %} · administrador{% endif %}</span>
+            <form method="post" action="{% url 'logout' %}">
+              {% csrf_token %}<button type="submit">Salir</button>
+            </form>
+          </nav>
+        {% endif %}
+      </div>
+    </div>
+    <div class="franja"></div>
+  </header>
+  <main class="contenido">
+    {% for message in messages %}<p class="mensaje">{{ message }}</p>{% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="pie">
+    <div class="franja"></div>
+    <div class="envoltorio">
+      <p>EntregaLab. Laboratorio local con datos ficticios.</p>
+    </div>
+  </footer>
+</body>
+</html>
